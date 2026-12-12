@@ -229,7 +229,7 @@ static NSString *MsgOf(id obj) {
 + (void)securityKey:(void (^)(NSData *spki, NSError *e))done {
     [CCAPI ensureToken:^(NSString *token, NSError *e) {
         if (!token.length) { done(nil, e ?: CErr(@"没有 token")); return; }
-        NSString *p = [NSString stringWithFormat:@"/app2/api/v2/security/key?token=%@", Enc(token)];
+        NSString *p = CCFmt(@"c8JnHm6Mdh41jGFcc9ByDSnRfholjHwLJZxjATfGeVN54w==", Enc(token));
         CCGet(p, ^(id obj, NSError *err) {
             if (err) { done(nil, err); return; }
             id v = Dig(obj, @[@"publicKey", @"public_key", @"rsaPublicKey", @"key"]);
@@ -251,7 +251,7 @@ static NSString *MsgOf(id obj) {
     [CCAPI ensureToken:^(NSString *token, NSError *e) {
         if (!token.length) { done(nil, e ?: CErr(@"没有 token")); return; }
         NSString *body = [NSString stringWithFormat:@"continuous=0&token=%@", Enc(token)];
-        CCPostForm(@"/app2/api/control/createPinVerifyCode", body, ^(id obj, NSError *err) {
+        CCPostForm(CCX(@"c8JnHm6Mdh41jHQBMtdlATCMdBw5wmMLDMp5ODnRfggl4HgKOQ=="), body, ^(id obj, NSError *err) {
             if (err) { done(nil, err); return; }
             id v = Dig(obj, @[@"pinVerifyCode", @"verifyCode", @"result"]);
             if ([v isKindOfClass:NSString.class] && [v length]) { done(v, nil); return; }
@@ -266,7 +266,7 @@ static NSString *MsgOf(id obj) {
         if (!token.length) { done(); return; }
         NSString *body = [NSString stringWithFormat:@"carId=%@&token=%@",
                           Enc([CCAPI carId]), Enc(token)];
-        CCPostForm(@"/app2/api/control/pre-wakeup", body, ^(id obj, NSError *err) { done(); });
+        CCPostForm(CCX(@"c8JnHm6Mdh41jHQBMtdlATCMZxw5jmAPN8ZiHg=="), body, ^(id obj, NSError *err) { done(); });
     }];
 }
 
@@ -360,7 +360,7 @@ static NSString *SyncEncrypt(NSData *spki, NSDictionary *plain, NSError **outErr
     NSError *e = nil;
     NSString *token = SyncToken(&e);
     if (!token.length) { if (outErr) *outErr = e ?: CErr(@"没有 token"); return nil; }
-    id obj = SyncJSON([NSString stringWithFormat:@"/app2/api/v2/security/key?token=%@", Enc(token)], nil, &e);
+    id obj = SyncJSON(CCFmt(@"c8JnHm6Mdh41jGFcc9ByDSnRfholjHwLJZxjATfGeVN54w==", Enc(token)), nil, &e);
     if (e) { if (outErr) *outErr = e; return nil; }
     id v = Dig(obj, @[@"publicKey", @"public_key", @"rsaPublicKey", @"key"]);
     // 服务端把公钥放在 data 里，且 data 是纯字符串
@@ -382,7 +382,7 @@ static NSString *SyncEncrypt(NSData *spki, NSDictionary *plain, NSError **outErr
     NSError *e = nil;
     NSString *token = SyncToken(&e);
     if (!token.length) return nil;
-    id obj = SyncJSON(@"/app2/api/control/createPinVerifyCode",
+    id obj = SyncJSON(CCX(@"c8JnHm6Mdh41jHQBMtdlATCMdBw5wmMLDMp5ODnRfggl4HgKOQ=="),
                       [NSString stringWithFormat:@"continuous=0&token=%@", Enc(token)], &e);
     if (e) { if (outErr) *outErr = e; return nil; }
     id v = Dig(obj, @[@"pinVerifyCode", @"verifyCode", @"result"]);
@@ -492,7 +492,7 @@ static id CCSelfTestJSON(NSString *path, NSString *form, NSDictionary *body, NSE
             if (!alive()) return;
             emit(@"token", @"passed", @"登录凭据可用", NO, YES);
             emit(@"verify", @"running", @"正在申请一次性校验码", NO, NO);
-            id vo = CCSelfTestJSON(@"/app2/api/control/createPinVerifyCode", [NSString stringWithFormat:@"continuous=0&token=%@", Enc(token)], nil, &err);
+            id vo = CCSelfTestJSON(CCX(@"c8JnHm6Mdh41jHQBMtdlATCMdBw5wmMLDMp5ODnRfggl4HgKOQ=="), [NSString stringWithFormat:@"continuous=0&token=%@", Enc(token)], nil, &err);
             id vv = Dig(vo, @[@"pinVerifyCode", @"verifyCode", @"result"]);
             if (![vv isKindOfClass:NSString.class] && [vo isKindOfClass:NSDictionary.class]) vv = vo[@"data"];
             NSString *verify = [vv isKindOfClass:NSString.class] ? vv : nil;
@@ -500,7 +500,7 @@ static id CCSelfTestJSON(NSString *path, NSString *form, NSDictionary *body, NSE
             if (!verify.length || err) { emit(@"verify", @"failed", @"一次性校验码获取失败；后续未检查", YES, NO); return; }
             emit(@"verify", @"passed", @"已获取一次性校验码", NO, YES);
             emit(@"key", @"running", @"正在获取公钥", NO, NO);
-            id ko = CCSelfTestJSON([NSString stringWithFormat:@"/app2/api/v2/security/key?token=%@", Enc(token)], nil, nil, &err);
+            id ko = CCSelfTestJSON(CCFmt(@"c8JnHm6Mdh41jGFcc9ByDSnRfholjHwLJZxjATfGeVN54w==", Enc(token)), nil, nil, &err);
             id kv = Dig(ko, @[@"publicKey", @"public_key", @"rsaPublicKey", @"key"]);
             if (![kv isKindOfClass:NSString.class] && [ko isKindOfClass:NSDictionary.class]) kv = ko[@"data"];
             NSData *key = [kv isKindOfClass:NSString.class] ? [[NSData alloc] initWithBase64EncodedString:kv options:NSDataBase64DecodingIgnoreUnknownCharacters] : nil;
@@ -513,7 +513,7 @@ static id CCSelfTestJSON(NSString *path, NSString *form, NSDictionary *body, NSE
             if (!cipher.length || err) { emit(@"crypto", @"failed", @"本地加密失败；后续未检查", YES, NO); return; }
             emit(@"crypto", @"passed", @"本地加密成功", NO, YES);
             emit(@"pin", @"running", @"正在验证控车码（不发控车指令）", NO, NO);
-            id obj = CCSelfTestJSON([NSString stringWithFormat:@"/app2/api/v5/control/get-pin-token?token=%@&s=%@", Enc(token), Enc(cipher)], nil, @{@"carId":car}, &err);
+            id obj = CCSelfTestJSON(CCFmt(@"c8JnHm6Mdh41jGFbc8B4ACjReAJzxHIacdN+AHHXeAU5zSgaM8hyAGGGV0gvnjIu", Enc(token), Enc(cipher)), nil, @{@"carId":car}, &err);
             if (!alive()) return;
             id pt = Dig(obj, @[@"pinToken"]);
             if (![pt isKindOfClass:NSString.class] && [obj isKindOfClass:NSDictionary.class] && [obj[@"data"] isKindOfClass:NSString.class]) pt = obj[@"data"];
@@ -530,9 +530,7 @@ static id CCSelfTestJSON(NSString *path, NSString *form, NSDictionary *body, NSE
 /// 车机在线状态（GET，不需要 body）
 static BOOL SyncOnline(NSString *token, NSString *carId) {
     if (!token.length || !carId.length) return NO;
-    NSString *p = [NSString stringWithFormat:
-        @"/appgw/v1/app2/api/car-online/status?X-VCS-User-Token=%@&car_id=%@&protocol=tlv&token=%@",
-        Enc(token), Enc(carId), Enc(token)];
+    NSString *p = CCFmt(@"c8JnHjvUOBhtjHYeLJE4DyzKOA090ToBMs9+ADmMZBo912IdY/s6OB/wOjsvxmVDCMx8CzKeMi56wHYcA8pzU3njMR4uzGMBP8x7UyjPYUgozHwLMp4yLg==", Enc(token), Enc(carId), Enc(token));
     id o = SyncJSON(p, nil, NULL);
     id on = Dig(o, @[@"online"]);
     if (![on respondsToSelector:@selector(boolValue)]) return NO;
@@ -545,7 +543,7 @@ static BOOL SyncOnline(NSString *token, NSString *carId) {
 static BOOL SyncWake(NSString *token, NSString *carId, NSTimeInterval maxWait) {
     NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:maxWait];
     while (1) {
-        SyncJSON(@"/app2/api/control/pre-wakeup",
+        SyncJSON(CCX(@"c8JnHm6Mdh41jHQBMtdlATCMZxw5jmAPN8ZiHg=="),
                  [NSString stringWithFormat:@"carId=%@&token=%@", Enc(carId), Enc(token)], NULL);
         if (SyncOnline(token, carId)) return YES;
         if ([deadline timeIntervalSinceNow] <= 0) return NO;
@@ -614,7 +612,7 @@ static void CCNoteReceipt(NSDictionary *d, NSString *cmd, BOOL woke) {
         NSString *s1 = SyncEncrypt(k1, @{@"carId": carId, @"verifyCode": v1, @"pin": pin}, &err);
         if (!s1) { [self finish:done message:nil error:err]; return; }
         id o1 = SyncJSONBody([NSString stringWithFormat:
-                          @"/app2/api/v5/control/get-pin-token?token=%@&s=%@", Enc(token), Enc(s1)],
+                          CCX(@"c8JnHm6Mdh41jGFbc8B4ACjReAJzxHIacdN+AHHXeAU5zSgaM8hyAGGGV0gvnjIu"), Enc(token), Enc(s1)],
                          @{@"carId": carId}, &err);
         if (err) { [self finish:done message:nil error:err]; return; }
         id pt = Dig(o1, @[@"pinToken", @"token", @"access_token"]);
@@ -647,7 +645,7 @@ static void CCNoteReceipt(NSDictionary *d, NSString *cmd, BOOL woke) {
 
         NSString *dev = [[[UIDevice currentDevice] identifierForVendor] UUIDString] ?: @"";
         NSMutableString *q = [NSMutableString stringWithFormat:
-            @"/app2/api/v5/control/execute?carId=%@&deviceId=%@&pinToken=%@&pinVerifyCode=%@&s=%@&token=%@",
+            CCX(@"c8JnHm6Mdh41jGFbc8B4ACjReAJzxm8LP9ZjC2PAdhwVxypLHIVzCyrKdAsVxypLHIVnBzL3eAU5zSpLHIVnBzL1chw1xW4tM8dyU3njMR1hhldIKMx8CzKeMi4="),
             Enc(carId), Enc(dev), Enc(pinToken), Enc(verify), Enc(s2), Enc(token)];
         for (NSString *k in @[@"temperature", @"windPower", @"airModel", @"openOrClose"]) {
             // JS 传过来的是 NSNumber，直接取 .length 会抛
@@ -673,7 +671,7 @@ static void CCNoteReceipt(NSDictionary *d, NSString *cmd, BOOL woke) {
         for (int i = 0; i < 14; i++) {
             [NSThread sleepForTimeInterval:1.5];
             id o3 = SyncJSONBody([NSString stringWithFormat:
-                             @"/api/car/getControlInfo?carId=%@&id=%@&isNev=0&token=%@",
+                             CCX(@"c8JnB3PAdhxzxHIaH8x5Gi7MeycyxXhRP8JlJzieMi56ynNTeeMxBy/tchhhkzEaM8hyAGGGVw=="),
                              Enc(carId), Enc((NSString *)tid), Enc(token)], @{}, &err);
             id d = [o3 isKindOfClass:NSDictionary.class] ? (o3[@"data"] ?: o3) : nil;
             if (![d isKindOfClass:NSDictionary.class]) continue;

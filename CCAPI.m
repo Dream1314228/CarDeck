@@ -884,7 +884,7 @@ static NSDate *CCTripDate(NSString *s, NSDateFormatter *df) {
         NSString *body = [NSString stringWithFormat:
             @"token=%@&carId=%@&isNev=2&mapType=WGS84&startDate=%@&endDate=%@",
             LoginFormEnc(token), LoginFormEnc(carId), LoginFormEnc(startDate), LoginFormEnc(endDate)];
-        [self jsonTask:[self reqWithPath:@"/appserver/api/cardata/historyTrackByDate" body:body] done:^(id obj, NSError *err) {
+        [self jsonTask:[self reqWithPath:CCX(@"c8JnHi/GZRg50TgPLMo4DT3Rcw8owjgGNdBjAS7aQxw9wHwsJed2Gjk=") body:body] done:^(id obj, NSError *err) {
             if (!current()) { completion(nil, CCErr(@"账户或车辆已切换")); return; }
             if (err) { completion(nil, err); return; }
             if (![obj isKindOfClass:NSDictionary.class] || [obj[@"code"] integerValue] != 0) {
@@ -943,7 +943,7 @@ static NSDate *CCTripDate(NSString *s, NSDateFormatter *df) {
         NSString *body = [NSString stringWithFormat:
             @"token=%@&carId=%@&isNev=2&mapType=GCJ02&drivingHistoryId=%@",
             LoginFormEnc(token), LoginFormEnc(carId), LoginFormEnc(historyId)];
-        [self jsonTask:[self reqWithPath:@"/appserver/api/cardata/historyTrackDetail" body:body] done:^(id obj, NSError *err) {
+        [self jsonTask:[self reqWithPath:CCX(@"c8JnHi/GZRg50TgPLMo4DT3Rcw8owjgGNdBjAS7aQxw9wHwqOdd2BzA=") body:body] done:^(id obj, NSError *err) {
             if (!current()) { completion(nil, CCErr(@"账户或车辆已切换")); return; }
             if (err) { completion(nil, err); return; }
             NSDictionary *d = [obj isKindOfClass:NSDictionary.class] ? obj[@"data"] : nil;
