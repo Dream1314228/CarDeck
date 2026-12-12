@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CarDeck Live Activity 预览</title>
+<style>
+  :root{
+    --bg:#0d0d12; --panel:#17171f; --panel2:#20202a; --ink:#f7f5ef; --muted:#9c9aa8;
+    --lime:#c8f56a; --violet:#8b6cff; --coral:#ff806f; --line:rgba(255,255,255,.12);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#e9e4da;color:#17141f;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif}
+  body{min-height:100vh;display:flex;justify-content:center;padding:28px 14px 56px}
+  .stage{width:min(440px,100%)}
+  .caption{display:flex;justify-content:space-between;align-items:end;margin:0 4px 14px}
+  .caption h1{font-size:18px;letter-spacing:-.4px;margin:0}
+  .caption p{font-size:11px;color:#6d6874;margin:4px 0 0;letter-spacing:.08em}
+  .caption em{font-style:normal;font-size:11px;color:#6d6874;text-align:right;line-height:1.5}
+  .phone{position:relative;background:
+    radial-gradient(circle at 80% -10%,rgba(139,108,255,.25),transparent 42%),
+    radial-gradient(circle at 0% 100%,rgba(200,245,106,.12),transparent 38%),
+    var(--bg);
+    border-radius:42px;min-height:850px;overflow:hidden;padding:18px 16px 28px;
+    box-shadow:0 28px 70px rgba(32,24,14,.28),0 2px 0 rgba(255,255,255,.5) inset;color:var(--ink);
+    border:1px solid rgba(255,255,255,.08)}
+  .statusbar{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;letter-spacing:.02em;padding:2px 10px 0;color:#f4f2ed}
+  .statusbar .right{display:flex;gap:5px;align-items:center;opacity:.92}
+  .statusbar .battery{width:22px;height:11px;border:1.2px solid #f4f2ed;border-radius:3px;position:relative;padding:1.5px}
+  .statusbar .battery:after{content:"";display:block;height:100%;width:72%;background:#f4f2ed;border-radius:1px}
+  .island-wrap{height:118px;display:flex;align-items:center;justify-content:center;position:relative}
+  .island{background:#000;border:1px solid #050506;border-radius:24px;height:36px;width:140px;display:flex;align-items:center;justify-content:space-between;padding:0 13px;box-shadow:0 0 0 1px rgba(255,255,255,.03);position:relative;overflow:hidden}
+  .island:before{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:#0b0b0e;right:24px;top:14px;box-shadow:0 0 0 1px rgba(255,255,255,.05)}
+  .compact{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:-.2px}
+  .compact .bolt{color:var(--lime);font-size:13px}
+  .compact .kw{color:#fff;font-size:11px;font-weight:650;font-variant-numeric:tabular-nums}
+  .island-min{width:44px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:#000}
+  .island-min b{font-size:12px;color:var(--lime);font-variant-numeric:tabular-nums}
+  .labels{display:flex;justify-content:space-between;color:#6e6a78;font-size:10px;letter-spacing:.09em;margin:1px 18px 0}
+  .expanded{background:#050506;border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:17px 18px 15px;margin:12px 8px 0;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  .expanded-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .charge-kicker{display:flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.12em;color:var(--lime);font-weight:700}
+  .charge-kicker i{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px rgba(200,245,106,.12)}
+  .soc-row{display:flex;align-items:end;gap:8px;margin-top:5px}
+  .soc{font-size:46px;line-height:.92;font-weight:750;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+  .soc small{font-size:18px;font-weight:650;letter-spacing:-.02em;margin-left:1px;color:#c8c5d2}
+  .range{font-size:12px;color:#a5a2b0;margin:5px 0 0;font-variant-numeric:tabular-nums}
+  .eta{text-align:right;min-width:116px}
+  .eta .time{font-size:24px;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .eta .sub{font-size:10px;color:#9a97a6;margin-top:3px;letter-spacing:.05em}
+  .progress{height:7px;background:#2a2932;border-radius:99px;margin:16px 0 9px;overflow:hidden}
+  .progress span{display:block;height:100%;width:62%;border-radius:99px;background:linear-gradient(90deg,var(--violet),var(--lime));box-shadow:0 0 14px rgba(200,245,106,.28)}
+  .metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+  .metric{background:#111117;border:1px solid rgba(255,255,255,.07);border-radius:13px;padding:9px 10px}
+  .metric b{display:block;font-size:16px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .metric > span{display:block;margin-top:2px;font-size:9px;color:#817e8d;letter-spacing:.1em}
+  .metric b em{font-style:normal;font-size:10px;color:#a8a5b3;margin-left:2px;letter-spacing:0}
+  .metric b span{display:inline;margin:0;font-size:inherit;color:inherit;letter-spacing:inherit}
+  .lock-wrap{margin:16px 4px 0}
+  .lock-card{background:linear-gradient(135deg,rgba(32,30,43,.98),rgba(16,15,21,.98));border:1px solid rgba(255,255,255,.1);border-radius:25px;padding:16px 17px 14px;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+  .lock-head{display:flex;justify-content:space-between;align-items:center;color:#9b98a7;font-size:10px;letter-spacing:.1em}
+  .lock-head b{color:var(--ink);font-size:11px;letter-spacing:.04em}
+  .lock-main{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:14px}
+  .ring{width:62px;height:62px;border-radius:50%;background:conic-gradient(var(--lime) 0 62%,#292831 62% 100%);display:grid;place-items:center;position:relative;flex:0 0 auto}
+  .ring:after{content:"";position:absolute;inset:5px;border-radius:50%;background:#14141a}
+  .ring b{position:relative;z-index:1;font-size:17px;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+  .ring b small{font-size:9px;color:#9c99a7;margin-left:1px}
+  .lock-copy{flex:1}
+  .lock-copy strong{display:block;font-size:15px;letter-spacing:-.01em}
+  .lock-copy p{margin:3px 0 0;font-size:11px;color:#a7a4b1;font-variant-numeric:tabular-nums}
+  .lock-foot{display:flex;justify-content:space-between;margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.08);font-size:10px;color:#817e8d}
+  .lock-foot b{color:#d8d5df;font-weight:650;font-variant-numeric:tabular-nums}
+  .note{margin:18px 4px 0;font-size:11px;line-height:1.7;color:#6f6975}
+  .note b{color:#38333f}
+  .annotations{display:flex;gap:6px;flex-wrap:wrap;margin:10px 4px 0}
+  .annotations span{font-size:10px;color:#655f6c;border:1px solid #d8d0c4;background:#f4efe6;border-radius:99px;padding:5px 8px}
+  @media (max-width:380px){.phone{border-radius:34px;padding:14px 10px 22px}.expanded{margin-left:2px;margin-right:2px}.soc{font-size:40px}.eta .time{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="caption">
+    <div><h1>CarDeck 灵动岛</h1><p>LIVE ACTIVITY / CHARGING</p></div>
+    <em>真机系统组件<br>非应用内胶囊</em>
+  </div>
+  <div class="phone">
+    <div class="statusbar"><span>21:39</span><span class="right">●●● <span>WiFi</span><span class="battery"></span></span></div>
+
+    <div class="island-wrap">
+      <div class="island">
+        <div class="compact"><span class="bolt">ϟ</span><span id="compactSoc">62%</span></div>
+        <div class="compact"><span class="kw" id="compactKw">3.3 kW</span></div>
+      </div>
+    </div>
+    <div class="labels"><span>紧凑态 · 左电量 / 右功率</span><span>灵动岛</span></div>
+
+    <div class="island-wrap" style="height:62px">
+      <div class="island-min"><b id="minSoc">62%</b></div>
+    </div>
+    <div class="labels"><span>极简态 · 只留电量</span><span>最小态</span></div>
+
+    <div class="expanded">
+      <div class="expanded-top">
+        <div>
+          <div class="charge-kicker"><i></i>正在充电 · 直流快充</div>
+          <div class="soc-row"><div class="soc"><span id="soc">62</span><small>%</small></div><div class="range">续航 <b id="range">447</b> km<br>剩余 <b id="energy">11.4</b> kWh</div></div>
+        </div>
+        <div class="eta"><div class="time" id="etaTime">23:40</div><div class="sub">预计充满 · 52 分钟</div></div>
+      </div>
+      <div class="progress"><span id="progress"></span></div>
+      <div class="metrics">
+        <div class="metric"><b><span id="power">3.3</span><em>kW</em></b><span>实时功率</span></div>
+        <div class="metric"><b><span id="volt">382</span><em>V</em></b><span>充电电压</span></div>
+        <div class="metric"><b><span id="amp">8.6</span><em>A</em></b><span>充电电流</span></div>
+      </div>
+    </div>
+    <div class="labels" style="margin-top:10px"><span>展开态 · 电量 / 功率 / 续航 / 充满时间 / 三电参数</span><span>长按展开</span></div>
+
+    <div class="lock-wrap">
+      <div class="lock-card">
+        <div class="lock-head"><span><b>CarDeck</b> · UNI-Z</span><span>充电中</span></div>
+        <div class="lock-main">
+          <div class="ring"><b><span id="lockSoc">62</span><small>%</small></b></div>
+          <div class="lock-copy"><strong>预计 23:40 充满</strong><p>3.3 kW · 续航 447 km</p></div>
+        </div>
+        <div class="lock-foot"><span>已充 <b>11.4 kWh</b></span><span>剩余 <b>52 分钟</b></span></div>
+      </div>
+    </div>
+    <div class="labels" style="margin-top:9px"><span>锁屏态 · 不展开也能看全</span><span>锁屏</span></div>
+    <div class="note"><b>说明：</b>数值全部来自 car/data；预计充满时间优先用 chargeMinutes，缺失时显示“预计时间待同步”。非充电状态不占用灵动岛，避免长期挂着无用信息。</div>
+    <div class="annotations"><span>iOS 16.1+</span><span>ActivityKit + WidgetKit</span><span>30 秒刷新</span><span>深色系统底</span></div>
+  </div>
+</div>
+</body>
+</html>

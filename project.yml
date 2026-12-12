@@ -1,0 +1,167 @@
+name: CarDeck
+options:
+  bundleIdPrefix: com.dream
+  deploymentTarget:
+    iOS: "15.0"
+  xcodeVersion: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    CLANG_ENABLE_MODULES: "YES"
+    OTHER_LDFLAGS: "-ObjC"
+targets:
+  CarDeck:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: main.m
+      - path: CCAPI.m
+      - path: CCSession.m
+      - path: SettingsVC.m
+      - path: StatusVC.m
+      - path: CCControl.m
+      - path: ControlVC.m
+      - path: CCEstimator.m
+      - path: CCChart.m
+      - path: CCAnim.m
+      - path: DataVC.m
+      - path: UZDesignTokens.m
+      - path: UZVehicleStatus.m
+      - path: UZVehicleStatus+Live.m
+      - path: UZStore.m
+      - path: UZLivePush.m
+      - path: UZBackgroundRefresh.m
+      - path: UZChargeLog.m
+      - path: UZWidgets.m
+      - path: UZScrollPage.m
+      - path: UZRingProgressView.m
+      - path: UZVoltageChartView.m
+      - path: UZCarBodyView.m
+      - path: UZChartAnim.m
+      - path: UZProbeChartView.m
+      - path: UZCellStripView.m
+      - path: UZOverviewViewController.m
+      - path: UZBatteryViewController.m
+      - path: UZHealthViewController.m
+      - path: UZMoreViewController.m
+      - path: UZStatusViewController.m
+      - path: UZMeViewController.m
+      - path: UZFieldMapVC.m
+      - path: UZFieldMap.m
+      - path: UZPage.m
+      - path: UZBatteryPage.m
+      - path: CCTile.m
+      - path: UZTrackView.m
+      - path: UZVehicleInfoPage.m
+      - path: UZLocationPage.m
+      - path: UZMainTabBarController.m
+      - path: UZTheme.m
+      - path: CarDeckWebVC.m
+      - path: UZRouteViewController.m
+      - path: UZBlocks.m
+      - path: UZDashPage.m
+      - path: UZConditionPage.m
+      - path: Shared
+      - path: CarDeckAppShortcuts.swift
+      - path: UZControlPage.m
+      - path: UZEnergyPage.m
+      - path: UZMinePage.m
+      - path: LiveActivity/CarDeckActivityAttributes.swift
+      - path: LiveActivity/CarDeckLiveActivityBridge.swift
+      - path: web
+        type: folder
+        buildPhase: resources
+      - path: Icon-60@2x.png
+        buildPhase: resources
+      - path: Icon-60@3x.png
+        buildPhase: resources
+      - path: Icon-76.png
+        buildPhase: resources
+      - path: Icon-76@2x.png
+        buildPhase: resources
+      - path: Icon-83.5@2x.png
+        buildPhase: resources
+      - path: Icon-1024.png
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dream.carddeck
+        PRODUCT_NAME: CarDeck
+        PRODUCT_MODULE_NAME: CarDeck
+        INFOPLIST_FILE: Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        GCC_PREFIX_HEADER: "$(SRCROOT)/Prefix.pch"
+        GCC_PRECOMPILE_PREFIX_HEADER: "YES"
+        SWIFT_OBJC_INTERFACE_HEADER_NAME: CarDeck-Swift.h
+        SWIFT_OBJC_BRIDGING_HEADER: CarDeck-Bridging-Header.h
+        CODE_SIGN_ENTITLEMENTS: CarDeck.entitlements
+        MARKETING_VERSION: 1.22.0
+        CURRENT_PROJECT_VERSION: 64
+    dependencies:
+      - target: CarDeckLiveActivity
+        embed: true
+      - target: CarDeckWidget
+        embed: true
+  CarDeckLiveActivity:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.1"
+    sources:
+      - path: LiveActivity/CarDeckActivityAttributes.swift
+      - path: LiveActivity/CarDeckLiveActivityWidget.swift
+      - path: LiveActivity/CarDeckLiveActivityModel.swift
+      - path: LiveActivity/CarDeckLiveActivityViews.swift
+      - path: Shared/CarDeckLiveConfiguration.swift
+      - path: Shared/CarDeckLiveDesign.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dream.carddeck.LiveActivity
+        PRODUCT_NAME: CarDeckLiveActivity
+        PRODUCT_MODULE_NAME: CarDeckLiveActivity
+        INFOPLIST_FILE: LiveActivity/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        MARKETING_VERSION: 1.22.0
+        CURRENT_PROJECT_VERSION: 64
+        APPLICATION_EXTENSION_API_ONLY: "YES"
+        SKIP_INSTALL: "YES"
+        SWIFT_VERSION: "5.0"
+  CarDeckWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Widget
+      - path: Shared
+      - path: LiveActivity/CarDeckActivityAttributes.swift
+      - path: CCControl.m
+      - path: CCAPI.m
+      - path: CCSession.m
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dream.carddeck.Widget
+        PRODUCT_NAME: CarDeckWidget
+        PRODUCT_MODULE_NAME: CarDeckWidget
+        INFOPLIST_FILE: Widget/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        MARKETING_VERSION: 1.22.0
+        CURRENT_PROJECT_VERSION: 64
+        APPLICATION_EXTENSION_API_ONLY: "YES"
+        SKIP_INSTALL: "YES"
+        SWIFT_VERSION: "5.0"
+        SWIFT_OBJC_BRIDGING_HEADER: CarDeck-Bridging-Header.h
+        CODE_SIGN_ENTITLEMENTS: Widget/CarDeckWidget.entitlements
+
+schemes:
+  CarDeck:
+    build:
+      targets:
+        CarDeck: all
+    run:
+      config: Debug
+    archive:
+      config: Release
