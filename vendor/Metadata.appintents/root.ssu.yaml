@@ -1,0 +1,116 @@
+apiVersion: ssu/v1
+nlu:
+  shortcuts:
+    bundleIdentifier: com.dream.carddeck
+    intents:
+    - metadata:
+        name: LockDoorIntent_0
+        title: CarDeck 锁车
+      corpuses:
+        training:
+        - locale: zh_CN
+          utterances:
+          - '{${+prefix} }用 ${+applicationName} 锁车'
+          - '{${+prefix} }${+applicationName} 锁车'
+    - metadata:
+        name: UnlockDoorIntent_1
+        title: CarDeck 解锁
+      corpuses:
+        training:
+        - locale: zh_CN
+          utterances:
+          - '{${+prefix} }用 ${+applicationName} 解锁'
+          - '{${+prefix} }${+applicationName} 解锁'
+    - metadata:
+        name: CloseWindowIntent_2
+        title: CarDeck 关窗
+      corpuses:
+        training:
+        - locale: zh_CN
+          utterances:
+          - '{${+prefix} }用 ${+applicationName} 关窗'
+    - metadata:
+        name: OpenAirIntent_3
+        title: CarDeck 开空调
+      corpuses:
+        training:
+        - locale: zh_CN
+          utterances:
+          - '{${+prefix} }用 ${+applicationName} 开空调'
+    - metadata:
+        name: CloseAirIntent_4
+        title: CarDeck 关空调
+      corpuses:
+        training:
+        - locale: zh_CN
+          utterances:
+          - '{${+prefix} }用 ${+applicationName} 关空调'
+    - metadata:
+        name: OpenTrunkIntent_5
+        title: CarDeck 开尾门
+      corpuses:
+        training:
+        - locale: zh_CN
+          utterances:
+          - '{${+prefix} }用 ${+applicationName} 开尾门'
+    - metadata:
+        name: FindCarIntent_6
+        title: CarDeck 寻车
+      corpuses:
+        training:
+        - locale: zh_CN
+          utterances:
+          - '{${+prefix} }用 ${+applicationName} 寻车'
+    - metadata:
+        name: RefreshVehicleIntent_7
+        title: 刷新车况
+      corpuses:
+        training:
+        - locale: zh_CN
+          utterances:
+          - '{${+prefix} }用 ${+applicationName} 刷新车况'
+          - '{${+prefix} }${+applicationName} 刷新车况'
+    - metadata:
+        name: StartEngineIntent_8
+        title: CarDeck 启动发动机
+      corpuses:
+        training:
+        - locale: zh_CN
+          utterances:
+          - '{${+prefix} }用 ${+applicationName} 启动发动机'
+          - '{${+prefix} }${+applicationName} 启动发动机'
+    - metadata:
+        name: StopEngineIntent_9
+        title: CarDeck 关闭发动机
+      corpuses:
+        training:
+        - locale: zh_CN
+          utterances:
+          - '{${+prefix} }用 ${+applicationName} 关闭发动机'
+          - '{${+prefix} }${+applicationName} 关闭发动机'
+    - metadata:
+        name: +negative
+      corpuses:
+        training:
+        - locale: zh_CN
+          utterances:
+          - '{${+prefix} }${+standardAppShortcutNegatives}'
+variables:
+- name: +applicationName
+  type: ssu/expansion
+  definitions:
+  - locale: zh_CN
+    synomyms:
+    - CarDeck
+- name: +prefix
+  type: ssu/expansion
+  definitions:
+  - locale: zh_CN
+    synomyms:
+      $ref: ssu://Resources/prefix/zh_CN.yaml
+- name: +standardAppShortcutNegatives
+  type: ssu/expansion
+  definitions:
+  - locale: zh_CN
+    synomyms:
+      $ref: ssu://Resources/standardAppShortcutNegatives/zh_CN.yaml

@@ -1,0 +1,6 @@
+build/
+.cache/
+Payload/
+*.ipa
+*.xcuserstate
+DerivedData/

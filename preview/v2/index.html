@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=440,initial-scale=1">
+<title>CarDeck v2 · 首页</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-pal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="10" r="1.3" fill="currentColor"/><circle cx="15" cy="10" r="1.3" fill="currentColor"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/></symbol>
+<symbol id="i-ref" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M19 4v5h-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+<symbol id="i-fan" viewBox="0 0 24 24"><path d="M12.2 10.6c-.6-2.9.9-5.9 3-5.6 2 .3 2.4 3.6.9 5.4-1 1.2-2.6 1.7-3.9 1.3M14 12.6c2.7-1.2 5.9-.6 5.6 1.5-.3 2-3.5 2.8-5.5 1.5-1.3-.8-2-2.3-1.7-3.6M12 13.4c1.4 2.6 1 5.9-1.1 5.7-2-.2-3-3.3-1.9-5.4.7-1.4 2.1-2.2 3.4-2M10.4 11.3C9.6 8.4 7.1 6.4 5.6 7.9c-1.5 1.4.2 4.4 2.3 5.2 1.4.5 2.9.1 3.9-.9" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><circle cx="11.9" cy="12" r="1.5" fill="currentColor"/></symbol>
+<symbol id="i-trunk" viewBox="0 0 24 24"><path d="M4 16h16M5.5 16V12l2.5-4h8l2.5 4v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="17.5" r="1.4" fill="currentColor"/><circle cx="16" cy="17.5" r="1.4" fill="currentColor"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 20s6-5.6 6-10a6 6 0 1 0-12 0c0 4.4 6 10 6 10Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="10" r="2.2" fill="currentColor"/></symbol>
+<symbol id="i-win" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 5v14M4 12h16" stroke="currentColor" stroke-width="1.4"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-6.5L20 11v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+<symbol id="i-gauge" viewBox="0 0 24 24"><path d="M5 18a8.5 8.5 0 1 1 14 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 13l4-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="i-ctl" viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="15" cy="8" r="2.1" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="16" r="2.1" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+<symbol id="i-batt" viewBox="0 0 24 24"><rect x="3" y="8" width="15" height="8.5" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M20 11v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="5" y="10" width="6.5" height="4.5" rx="1" fill="currentColor"/></symbol>
+<symbol id="i-me" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c.6-3.6 3.3-5.5 7-5.5s6.4 1.9 7 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<header class="tb">
+  <div class="brand"><span class="mk">CD</span>CarDeck <em>UNI-Z</em></div>
+  <div class="acts">
+    <button class="ic"><svg><use href="#i-pal"/></svg></button>
+    <button class="ic"><svg><use href="#i-ref"/></svg></button>
+  </div>
+</header>
+
+<div class="greet">
+  <div class="eyebrow"><i></i>11月29日 · 车机在线</div>
+  <h1>早上好</h1>
+  <p><b>UNI-Z 智电 iDD</b> · 位置待同步</p>
+</div>
+
+<section class="card hero">
+  <div class="hero-top"><span class="lbl">综合续航</span><span class="chip">停放中 · 车外 8°C</span></div>
+  <div class="hero-num">447<small>km</small></div>
+  <div class="hero-sub"><b>纯电 75</b> + <b>燃油 372</b></div>
+  <div class="bar"><i style="width:16.8%"></i><em></em></div>
+  <div class="hero-stats">
+    <div><span>电量 SOC</span><b>62<u>%</u></b></div>
+    <div><span>剩余电量</span><b>11.4<u>kWh</u></b></div>
+    <div><span>燃油</span><b>18.6<u>L</u></b></div>
+  </div>
+</section>
+
+<section class="pack">
+  <div class="ph"><span>电池包 · 112 CELLS</span><b>LFP · 查看 ›</b></div>
+  <div class="pn">62<small>%</small></div>
+  <div class="ps">剩余 11.4 kWh · 未充电</div>
+  <div class="cells" id="cells"></div>
+  <div class="pf"><span>压差 <b>18 mV</b></span><span>最高 <b>3.314 V</b></span><span>28°C</span></div>
+</section>
+
+<div class="sh"><h2>快捷控车</h2><a>全部 ›</a></div>
+<div class="cmds">
+  <button class="cmd on"><svg><use href="#i-lock"/></svg>已锁车</button>
+  <button class="cmd"><svg><use href="#i-fan"/></svg>空调</button>
+  <button class="cmd"><svg><use href="#i-trunk"/></svg>尾门</button>
+  <button class="cmd"><svg><use href="#i-pin"/></svg>寻车</button>
+  <button class="cmd"><svg><use href="#i-win"/></svg>车窗</button>
+</div>
+
+<div class="sh"><h2>轮胎与油量</h2><a>详情 ›</a></div>
+<div class="duo">
+  <div class="tire">
+    <div class="th"><span>胎压 / kPa</span><b>冷态</b></div>
+    <div class="tgrid">
+      <div><span>左前</span><b>245<u>kPa</u></b></div>
+      <div><span>右前</span><b>242<u>kPa</u></b></div>
+      <div><span>左后</span><b>238<u>kPa</u></b></div>
+      <div><span>右后</span><b>241<u>kPa</u></b></div>
+    </div>
+  </div>
+  <div class="fuel">
+    <div class="th"><span>燃油 92#</span><b>36%</b></div>
+    <div class="fn">18.6<small>L</small></div>
+    <div class="fs">预估 372 km</div>
+  </div>
+</div>
+
+<nav class="tabs">
+  <div class="t on"><svg><use href="#i-home"/></svg>概览</div>
+  <div class="t"><svg><use href="#i-gauge"/></svg>车况</div>
+  <div class="t"><svg><use href="#i-ctl"/></svg>控车</div>
+  <div class="t"><svg><use href="#i-batt"/></svg>能耗</div>
+  <div class="t"><svg><use href="#i-me"/></svg>我的</div>
+</nav>
+
+<script>
+  // 112 节单体：模拟 3.09–3.32V，第 112 节偏低
+  const box = document.getElementById('cells');
+  let h = '';
+  for (let i = 0; i < 112; i++) {
+    const v = i === 111 ? 3.093 : 3.28 + Math.sin(i * .7) * .03;
+    const o = ((v - 3.08) / .26).toFixed(2);
+    h += `<i style="--o:${o}" class="${v < 3.15 ? 'lo' : ''}"></i>`;
+  }
+  box.innerHTML = h;
+</script>
+</body></html>
