@@ -21,6 +21,7 @@ targets:
     sources:
       - path: main.m
       - path: CCAPI.m
+      - path: CCCodec.m
       - path: CCSession.m
       - path: SettingsVC.m
       - path: StatusVC.m
@@ -140,6 +141,7 @@ targets:
       - path: LiveActivity/CarDeckActivityAttributes.swift
       - path: CCControl.m
       - path: CCAPI.m
+      - path: CCCodec.m
       - path: CCSession.m
     settings:
       base:

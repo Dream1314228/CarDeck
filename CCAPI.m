@@ -1,10 +1,23 @@
 #import "CCAPI.h"
+#import "CCCodec.h"
 #import "CCSession.h"
 #import <Security/Security.h>
 
-static NSString *const kBase = @"https://m.iov.changan.com.cn";
-static NSString *const kUA = @"TestApp/3.2.0 (com.changan.uni; build:268; iOS 27.0.1) Alamofire/5.11.0";
-static NSString *const kClient = @"bce34639784c4b159e7ebeda9a5d13bb";
+static NSString *CCkB(void) {
+    static NSString *v; static dispatch_once_t o;
+    dispatch_once(&o, ^{ v = CCX(@"NNdjHi+ZOEExjX4BKo10Bj3NcA8yjXQBMY10AA=="); });
+    return v ?: @"";
+}
+static NSString *CCkU(void) {
+    static NSString *v; static dispatch_once_t o;
+    dispatch_once(&o, ^{ v = CCX(@"CMZkGh3TZ0FvjSVAbIM/DTPOOQ00wnkJPc05GzLKLE4+1n4COJklWGSYNwcT8Ddca40nQG2KNy8wwnoBOsplC3OWOV9tjSc="); });
+    return v ?: @"";
+}
+static NSString *CCkC(void) {
+    static NSString *v; static dispatch_once_t o;
+    dispatch_once(&o, ^{ v = CCX(@"PsByXWiVJFdrmyMNaMEmW2XGIAs+xnMPZcIiCm2QdQw="); });
+    return v ?: @"";
+}
 
 // v1.19.0 起安装包里不预置任何凭据：没有 token / carId 的兜底常量，
 // 用户第一次要么账户登录，要么去设置页自己粘。包被拆开也拿不到令牌。
@@ -237,9 +250,9 @@ static NSString *CCFindString(id obj, NSArray<NSString *> *keys, NSInteger depth
         return;
     }
     NSString *enc = [at stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLQueryAllowedCharacterSet];
-    // 抓包确认的真实接口（抓包分析-2026-12-03.md）：GET app2/api/v2/user/info。
+    // 抓包确认的真实接口（抓包分析-2026-12-03.md）：路径已挪进密文表。
     // 旧版猜的五个路径全都不存在，资料就一直取不到。
-    NSArray<NSString *> *paths = @[@"/app2/api/v2/user/info"];
+    NSArray<NSString *> *paths = @[CCX(@"c8JnHm6Mdh41jGFcc9ZkCy6MfgA6zA==")];
     NSUInteger generation = CCAccountGeneration;
     __block NSUInteger idx = 0;
     __block void (^tryNext)(void);
@@ -340,10 +353,10 @@ static NSString *CCFindString(id obj, NSArray<NSString *> *keys, NSInteger depth
     NSString *enc = [rt stringByAddingPercentEncodingWithAllowedCharacters:
                      [NSCharacterSet characterSetWithCharactersInString:
                       @"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"]];
-    NSString *p = [NSString stringWithFormat:@"/cac/api/v1/oauth2/refresh_token?client_id=%@&refresh_token=%@", kClient, enc];
-    NSMutableURLRequest *r = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:[kBase stringByAppendingString:p]]];
+    NSString *p = CCFmt(@"c8B2DXPCZwdz1SZBM8JiGjSROBw5xWULL8tIGjPIcgBjwHsHOc1jMTXHKkschWULOtFyHTT8YwE3xnlTeeM=", CCkC(), enc);
+    NSMutableURLRequest *r = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:[CCkB() stringByAppendingString:p]]];
     r.timeoutInterval = 15;
-    [r setValue:kUA forHTTPHeaderField:@"User-Agent"];
+    [r setValue:CCkU() forHTTPHeaderField:@"User-Agent"];
     [self jsonTask:r done:^(id obj, NSError *e) {
         if (generation != [self accountGeneration]) { dispatch_async(dispatch_get_main_queue(), ^{ completion(nil, CCErr(@"账户请求已失效")); }); return; }
         NSString *at = nil;
@@ -387,8 +400,8 @@ static NSString *CCFindString(id obj, NSArray<NSString *> *keys, NSInteger depth
         dispatch_async(dispatch_get_main_queue(), ^{ completion(nil, CCErr(@"没有 access token")); });
         return;
     }
-    NSString *p = [NSString stringWithFormat:@"/app2/api/user/cars?type=2&token=%@",
-                   [at stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLQueryAllowedCharacterSet]];
+    NSString *p = CCFmt(@"c8JnHm6Mdh41jGIdOdE4DT3RZFEo2mcLYZExGjPIcgBhhlc=",
+                   [at stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLQueryAllowedCharacterSet]);
     [self jsonTask:[self reqWithPath:p body:nil] done:^(id obj, NSError *e) {
         NSMutableArray *list = [NSMutableArray array];
         NSString *msg = nil;
@@ -426,7 +439,7 @@ static NSString *LoginFormEnc(NSString *s) {
 }
 
 + (void)fetchLoginCaptcha:(void (^)(NSString *, NSString *, NSError *))completion {
-    NSURLRequest *r = [self reqWithPath:@"/app2/api/v2/security/img-captcha" body:nil];
+    NSURLRequest *r = [self reqWithPath:CCX(@"c8JnHm6Mdh41jGFcc9ByDSnRfholjH4DO450DyzXdAY9") body:nil];
     [self jsonTask:r done:^(id obj, NSError *e) {
         NSString *image = nil, *cid = nil;
         if (!e && [obj isKindOfClass:NSDictionary.class]) {
@@ -453,7 +466,7 @@ static NSString *LoginFormEnc(NSString *s) {
         return;
     }
     NSString *body = [NSString stringWithFormat:@"mobile=%@&phone=%@", LoginFormEnc(phone), LoginFormEnc(phone)];
-    NSURLRequest *r = [self reqWithPath:@"/app2/api/user/login/code" body:body];
+    NSURLRequest *r = [self reqWithPath:CCX(@"c8JnHm6Mdh41jGIdOdE4AjPEfgBzwHgKOQ==") body:body];
     [self jsonTask:r done:^(id obj, NSError *e) {
         BOOL ok = !e && [obj isKindOfClass:NSDictionary.class] && [obj[@"success"] boolValue];
         NSString *msg = nil;
@@ -480,14 +493,14 @@ static NSString *LoginFormEnc(NSString *s) {
     }
     NSString *body = [NSString stringWithFormat:
         @"mobile=%@&vercode=%@&clientId=%@",
-        LoginFormEnc(phone), LoginFormEnc(authCode), kClient];
+        LoginFormEnc(phone), LoginFormEnc(authCode), CCkC()];
     if (captchaId.length && captchaCode.length) {
         body = [body stringByAppendingFormat:@"&imageId=%@&imageCode=%@",
                 LoginFormEnc(captchaId), LoginFormEnc(captchaCode)];
     }
     @synchronized(self) { CCAccountGeneration++; }
     NSUInteger loginGeneration = CCAccountGeneration;
-    NSURLRequest *r = [self reqWithPath:@"/app2/api/oauth2login/token/stageOne" body:body];
+    NSURLRequest *r = [self reqWithPath:CCX(@"c8JnHm6Mdh41jHgPKdd/XDDMcAcyjGMBN8Z5QS/Xdgk57HkL") body:body];
     [self jsonTask:r done:^(id obj, NSError *e) {
         @synchronized(self) {
         if (loginGeneration != CCAccountGeneration) { dispatch_async(dispatch_get_main_queue(), ^{ completion(NO, @"账户请求已失效"); }); return; }
@@ -548,12 +561,12 @@ static NSString *LoginFormEnc(NSString *s) {
 #pragma mark - 请求
 
 + (NSURLRequest *)reqWithPath:(NSString *)path body:(NSString *)body {
-    NSMutableURLRequest *r = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:[kBase stringByAppendingString:path]]];
+    NSMutableURLRequest *r = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:[CCkB() stringByAppendingString:path]]];
     r.timeoutInterval = 15;
-    [r setValue:kUA forHTTPHeaderField:@"User-Agent"];
+    [r setValue:CCkU() forHTTPHeaderField:@"User-Agent"];
     if (body) {
         r.HTTPMethod = @"POST";
-        [r setValue:@"application/x-www-form-urlencoded; charset=UTF-8" forHTTPHeaderField:@"Content-Type"];
+        [r setValue:CCX(@"PdNnAjXAdho1zHlBJI5gGSuOcQEuzjobLs9yAD/Mcws4mDcNNMJlHTnXKjsI5TpW") forHTTPHeaderField:@"Content-Type"];
         r.HTTPBody = [body dataUsingEncoding:NSUTF8StringEncoding];
     }
     return r;
@@ -587,7 +600,7 @@ static NSString *LoginFormEnc(NSString *s) {
 
     dispatch_group_enter(g);
     NSString *body = [NSString stringWithFormat:@"carId=%@&keys=%%2A&token=%@", carId, enc];
-    [self jsonTask:[self reqWithPath:@"/app2/api/car/data" body:body] done:^(id obj, NSError *e) {
+    [self jsonTask:[self reqWithPath:CCX(@"c8JnHm6Mdh41jHQPLoxzDyjC") body:body] done:^(id obj, NSError *e) {
         if (e) { firstErr = firstErr ?: e; }
         else {
             NSDictionary *d = obj[@"data"];
@@ -601,7 +614,7 @@ static NSString *LoginFormEnc(NSString *s) {
     }];
 
     dispatch_group_enter(g);
-    NSString *p = [NSString stringWithFormat:@"/app2/api/car/location?carId=%@&mapType=GCJ02&token=%@", carId, enc];
+    NSString *p = CCFmt(@"c8JnHm6Mdh41jHQPLox7AT/CYwczzSgNPdFeCmGGV0gxwmc6JdNyUxvgXV5uhWMBN8Z5U3nj", carId, enc);
     [self jsonTask:[self reqWithPath:p body:nil] done:^(id obj, NSError *e) {
         if (e) { firstErr = firstErr ?: e; }
         else {
@@ -612,8 +625,8 @@ static NSString *LoginFormEnc(NSString *s) {
     }];
 
     dispatch_group_enter(g);
-    NSString *p2 = [NSString stringWithFormat:@"/appgw/v1/app2/api/car-online/status?X-VCS-User-Token=%@&car_id=%@&protocol=tlv&token=%@",
-                    enc, carId, enc];
+    NSString *p2 = CCFmt(@"c8JnHjvUOBhtjHYeLJE4DyzKOA090ToBMs9+ADmMZBo912IdY/s6OB/wOjsvxmVDCMx8CzKeMi56wHYcA8pzU3njMR4uzGMBP8x7UyjPYUgozHwLMp4yLg==",
+                    enc, carId, enc);
     [self jsonTask:[self reqWithPath:p2 body:nil] done:^(id obj, NSError *e) {
         if (e) {
             firstErr = firstErr ?: e;
@@ -648,7 +661,7 @@ static NSString *LoginFormEnc(NSString *s) {
         dispatch_group_enter(g);
         NSString *body = [NSString stringWithFormat:@"carId=%@&keys=%%2A&token=%@&isNev=2",
                           carId, [token stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLQueryAllowedCharacterSet]];
-        [self jsonTask:[self reqWithPath:@"/app2/api/car/data" body:body] done:^(id obj, NSError *err) {
+        [self jsonTask:[self reqWithPath:CCX(@"c8JnHm6Mdh41jHQPLoxzDyjC") body:body] done:^(id obj, NSError *err) {
             if (err) firstErr = firstErr ?: err;
             else {
                 id d = obj[@"data"];
@@ -660,7 +673,7 @@ static NSString *LoginFormEnc(NSString *s) {
 
         dispatch_group_enter(g);
         NSString *locToken = [token stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLQueryAllowedCharacterSet];
-        NSString *locPath = [NSString stringWithFormat:@"/app2/api/car/location?carId=%@&mapType=GCJ02&token=%@", carId, locToken];
+        NSString *locPath = CCFmt(@"c8JnHm6Mdh41jHQPLox7AT/CYwczzSgNPdFeCmGGV0gxwmc6JdNyUxvgXV5uhWMBN8Z5U3nj", carId, locToken);
         [self jsonTask:[self reqWithPath:locPath body:nil] done:^(id obj, NSError *err) {
             if (err) firstErr = firstErr ?: err;
             else {
@@ -671,8 +684,8 @@ static NSString *LoginFormEnc(NSString *s) {
         }];
 
         dispatch_group_enter(g);
-        NSString *p = [NSString stringWithFormat:@"/app2/api/v3/car/detail?carId=%@&token=%@", carId,
-                       [token stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLQueryAllowedCharacterSet]];
+        NSString *p = CCFmt(@"c8JnHm6Mdh41jGFdc8B2HHPHcho9yntRP8JlJzieMi5613gFOc0qSxw=", carId,
+                       [token stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLQueryAllowedCharacterSet]);
         [self jsonTask:[self reqWithPath:p body:nil] done:^(id obj, NSError *err) {
             id d = obj[@"data"];
             if ([d isKindOfClass:NSDictionary.class]) detail = d;
@@ -680,9 +693,9 @@ static NSString *LoginFormEnc(NSString *s) {
         }];
 
         dispatch_group_enter(g);
-        NSString *p3 = [NSString stringWithFormat:@"/appgw/v1/app2/api/car-online/status?X-VCS-User-Token=%@&car_id=%@&protocol=tlv&token=%@",
+        NSString *p3 = CCFmt(@"c8JnHjvUOBhtjHYeLJE4DyzKOA090ToBMs9+ADmMZBo912IdY/s6OB/wOjsvxmVDCMx8CzKeMi56wHYcA8pzU3njMR4uzGMBP8x7UyjPYUgozHwLMp4yLg==",
                         [token stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLQueryAllowedCharacterSet],
-                        carId, [token stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLQueryAllowedCharacterSet]];
+                        carId, [token stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLQueryAllowedCharacterSet]);
         [self jsonTask:[self reqWithPath:p3 body:nil] done:^(id obj, NSError *err) {
             id on = obj[@"data"][@"online"];
             if ([on isKindOfClass:NSNumber.class]) online = [on boolValue];
@@ -801,9 +814,9 @@ static void CCMirrorPrices(NSDictionary *record) {
 
     NSString *enc = [@"辽宁" stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLQueryAllowedCharacterSet];
     NSArray *urls = @[
-        [NSString stringWithFormat:@"https://api.qqsuu.cn/api/dm-oilprice?prov=%@", enc],
-        [NSString stringWithFormat:@"https://api.vvhan.com/api/oil?prov=%@", enc],
-        @"https://api.oioweb.cn/api/common/oilPrice",
+        CCFmt(@"NNdjHi+ZOEE9035ALdJkGymNdABzwmcHc8d6QzPKex4uynQLY9NlASqeMi4=", enc),
+        CCFmt(@"NNdjHi+ZOEE9035AKtV/DzKNdAExjHYeNYx4BzCcZxwz1SpLHA==", enc),
+        CCX(@"NNdjHi+ZOEE9035AM8p4GTnBOQ0yjHYeNYx0ATHOeABzzH4CDNF+DTk="),
     ];
 
     // __block 才能让块看到后面赋值的内容；用 self 捕获会拿到 nil 直接跳 0x10
@@ -821,7 +834,7 @@ static void CCMirrorPrices(NSDictionary *record) {
         if (!u) { tryAt(i + 1); return; }
         NSMutableURLRequest *r = [NSMutableURLRequest requestWithURL:u];
         r.timeoutInterval = 8;
-        [r setValue:@"Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)" forHTTPHeaderField:@"User-Agent"];
+        [r setValue:CCX(@"EcxtBzDPdkFpjSdOdMpHBjPNclV84Ec7fMpHBjPNck4T8Ddfa/wnTjDKfAt87nYNfOxETgSK") forHTTPHeaderField:@"User-Agent"];
         [[NSURLSession.sharedSession dataTaskWithRequest:r completionHandler:^(NSData *d, NSURLResponse *resp, NSError *e) {
             BOOL found = NO;
             id obj = d.length ? [NSJSONSerialization JSONObjectWithData:d options:0 error:NULL] : nil;
