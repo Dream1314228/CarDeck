@@ -1,10 +1,19 @@
 #import "CCControl.h"
 #import "CCAPI.h"
+#import "CCCodec.h"
 #import <Security/Security.h>
 #import <UIKit/UIKit.h>
 
-static NSString *const kBase = @"https://m.iov.changan.com.cn";
-static NSString *const kUA = @"TestApp/3.2.0 (com.changan.uni; build:268; iOS 27.0.1) Alamofire/5.11.0";
+static NSString *CCcB(void) {
+    static NSString *v; static dispatch_once_t o;
+    dispatch_once(&o, ^{ v = CCX(@"NNdjHi+ZOEExjX4BKo10Bj3NcA8yjXQBMY10AA=="); });
+    return v ?: @"";
+}
+static NSString *CCcU(void) {
+    static NSString *v; static dispatch_once_t o;
+    dispatch_once(&o, ^{ v = CCX(@"CMZkGh3TZ0FvjSVAbIM/DTPOOQ00wnkJPc05GzLKLE4+1n4COJklWGSYNwcT8Ddca40nQG2KNy8wwnoBOsplC3OWOV9tjSc="); });
+    return v ?: @"";
+}
 static NSString *const kSvc = @"com.local.carstatus";
 static NSString *const kPinAcc = @"pin";
 static NSString *staticLastPlain = nil;
@@ -56,18 +65,18 @@ static void CCTask(NSURLRequest *req, void (^done)(id obj, NSError *e)) {
 
 static void CCGet(NSString *path, void (^done)(id obj, NSError *e)) {
     NSMutableURLRequest *r = [NSMutableURLRequest requestWithURL:
-        [NSURL URLWithString:[kBase stringByAppendingString:path]]];
+        [NSURL URLWithString:[CCcB() stringByAppendingString:path]]];
     r.timeoutInterval = 20;
-    [r setValue:kUA forHTTPHeaderField:@"User-Agent"];
+    [r setValue:CCcU() forHTTPHeaderField:@"User-Agent"];
     CCTask(r, done);
 }
 
 static void CCPostForm(NSString *path, NSString *body, void (^done)(id obj, NSError *e)) {
     NSMutableURLRequest *r = [NSMutableURLRequest requestWithURL:
-        [NSURL URLWithString:[kBase stringByAppendingString:path]]];
+        [NSURL URLWithString:[CCcB() stringByAppendingString:path]]];
     r.timeoutInterval = 20;
     r.HTTPMethod = @"POST";
-    [r setValue:kUA forHTTPHeaderField:@"User-Agent"];
+    [r setValue:CCcU() forHTTPHeaderField:@"User-Agent"];
     [r setValue:@"application/x-www-form-urlencoded; charset=UTF-8" forHTTPHeaderField:@"Content-Type"];
     r.HTTPBody = [(body ?: @"") dataUsingEncoding:NSUTF8StringEncoding];
     CCTask(r, done);
@@ -265,9 +274,9 @@ static NSString *MsgOf(id obj) {
 
 static id SyncJSON(NSString *path, NSString *formBody, NSError **outErr) {
     NSMutableURLRequest *r = [NSMutableURLRequest requestWithURL:
-        [NSURL URLWithString:[kBase stringByAppendingString:path]]];
+        [NSURL URLWithString:[CCcB() stringByAppendingString:path]]];
     r.timeoutInterval = 20;
-    [r setValue:kUA forHTTPHeaderField:@"User-Agent"];
+    [r setValue:CCcU() forHTTPHeaderField:@"User-Agent"];
     if (formBody) {
         r.HTTPMethod = @"POST";
         [r setValue:@"application/x-www-form-urlencoded; charset=UTF-8" forHTTPHeaderField:@"Content-Type"];
@@ -292,10 +301,10 @@ static id SyncJSON(NSString *path, NSString *formBody, NSError **outErr) {
 
 static id SyncJSONBody(NSString *path, id jsonBody, NSError **outErr) {
     NSMutableURLRequest *r = [NSMutableURLRequest requestWithURL:
-        [NSURL URLWithString:[kBase stringByAppendingString:path]]];
+        [NSURL URLWithString:[CCcB() stringByAppendingString:path]]];
     r.timeoutInterval = 20;
     r.HTTPMethod = @"POST";
-    [r setValue:kUA forHTTPHeaderField:@"User-Agent"];
+    [r setValue:CCcU() forHTTPHeaderField:@"User-Agent"];
     [r setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
     r.HTTPBody = [NSJSONSerialization dataWithJSONObject:(jsonBody ?: @{}) options:0 error:NULL];
     __block id obj = nil; __block NSError *err2 = nil;
@@ -395,9 +404,9 @@ static NSString *SyncEncrypt(NSData *spki, NSDictionary *plain, NSError **outErr
 @end
 
 static id CCSelfTestJSON(NSString *path, NSString *form, NSDictionary *body, NSError **outErr) {
-    NSMutableURLRequest *r = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:[kBase stringByAppendingString:path]]];
+    NSMutableURLRequest *r = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:[CCcB() stringByAppendingString:path]]];
     r.timeoutInterval = 15;
-    [r setValue:kUA forHTTPHeaderField:@"User-Agent"];
+    [r setValue:CCcU() forHTTPHeaderField:@"User-Agent"];
     if (form || body) {
         r.HTTPMethod = @"POST";
         [r setValue:form ? @"application/x-www-form-urlencoded" : @"application/json" forHTTPHeaderField:@"Content-Type"];
